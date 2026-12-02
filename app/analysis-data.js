@@ -212,3 +212,66 @@ export function importCsv(text) {
 export function sameSession(first, second) {
   return exportCsv([first]) === exportCsv([second]);
 }
+
+function entryReason(entry) {
+  if (entry?.status === 'teaching') return '教材用の値のため計算に使っていません';
+  if (!['primary', 'secondary'].includes(entry?.status)) return '未確認のため計算に使っていません';
+  if (!isDate(entry.checked) || !Array.isArray(entry.sourceIds) || !entry.sourceIds.length ||
+      entry.sourceIds.some(id => typeof id !== 'string' || !id.trim())) {
+    return '照合日または出典が不足しているため除外';
+  }
+  if (!Number.isFinite(entry.value) || entry.value < 0 || entry.value > 1) return '確率値が不正なため除外';
+  return '';
+}
+
+export function inspectItem(item, settings) {
+  const entries = settings.filter(key => Object.hasOwn(item.values, key)).map(key => item.values[key]);
+  const reasons = entries.map(entryReason).filter(Boolean);
+  if (!settings.length || settings.some(key => !Object.hasOwn(item.values, key))) {
+    reasons.unshift('設定の一部に値がないため項目ごと除外');
+  }
+  if (!item.countable) reasons.unshift('観測カウントの対象外');
+  return [...new Set(reasons)].join('。');
+}
+
+function logLikelihood(k, n, p) {
+  const successes = k === 0 ? 0 : k * Math.log(p);
+  const failures = n === k ? 0 : (n - k) * Math.log1p(-p);
+  return successes + failures;
+}
+
+export function estimate(items, games, counts) {
+  games = whole(games, '総回転数', 1);
+  counts = Object.fromEntries(Object.entries(counts).map(([key, value]) => [key, whole(value, key)]));
+  const settings = tableSettings(items);
+  const likelihoods = settings.map(() => 0);
+  const rows = items.map(item => {
+    const k = Object.hasOwn(counts, item.countKey) ? counts[item.countKey] : null;
+    const n = item.kind === 'perGame' ? games :
+      (Object.hasOwn(counts, item.denominator) ? counts[item.denominator] : null);
+    if (k !== null && n !== null && k > n) throw new Error(item.name + 'の観測回数が分母を超えています。');
+    let reason = inspectItem(item, settings);
+    const probabilities = reason ? [] : settings.map(key => item.values[key].value);
+    const expected = n === null ? [] : probabilities.map(p => n * p);
+    if (!reason) {
+      if (k === null || n === null) reason = '観測回数または分母が未入力';
+      else if (n === 0) reason = '親イベントの観測が 0 回';
+      else if (probabilities.every(p => p === probabilities[0])) {
+        if (logLikelihood(k, n, probabilities[0]) === -Infinity) {
+          throw new Error(item.name + 'の観測は全候補の確率表と両立しません。');
+        }
+        reason = '全候補で確率が同じため設定差に寄与しません';
+      } else {
+        probabilities.forEach((p, index) => { likelihoods[index] += logLikelihood(k, n, p); });
+      }
+    }
+    return { item, k, n, expected, reason };
+  });
+  const peak = Math.max(...likelihoods);
+  if (!rows.some(row => !row.reason)) return { rows, settings, likelihoods, posterior: [], allZero: false };
+  if (!Number.isFinite(peak)) throw new Error('すべての設定候補で、入力した観測が確率表と両立しません。');
+  const weights = likelihoods.map(value => Math.exp(value - peak));
+  const total = weights.reduce((sum, value) => sum + value, 0);
+  return { rows, settings, likelihoods, posterior: weights.map(value => value / total),
+    allZero: rows.some(row => row.k !== null) && rows.every(row => row.k === null || row.k === 0) };
+}
