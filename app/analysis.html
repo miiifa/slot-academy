@@ -10,12 +10,21 @@
 <body>
 <main>
   <header>
-    <a href="../index.html">← Slot Academy</a>
+    <div class="topline">
+      <div class="logo">▤ SLOT ACADEMY</div>
+      <span class="tag">無料・非公式教材</span>
+    </div>
+    <p class="back-links"><a href="../index.html">← 入口に戻る</a> ／ <a href="../advanced.html">教科書・辞典・確認へ</a></p>
     <h1>分析</h1>
     <p>プロファイルと実戦記録はこのブラウザーの端末内に保存します。サーバーへの送信は行いません。</p>
   </header>
   <section class="card" aria-labelledby="profiles-heading">
     <h2 id="profiles-heading">機種プロファイル</h2>
+    <details>
+      <summary>プロファイル JSON の入手・作成方法</summary>
+      <p>プロファイルは、機種ごとの設定別確率テーブルを JSON 形式で用意するファイルです。必須は <code>id</code> と <code>name</code> で、設定推測には <code>analysis.settingTables.items</code>（項目ごとの <code>countKey</code>・<code>kind</code>・設定1〜6の <code>values</code>）が必要です。各値には確認状態（status）・照合日（checked）・出典ID（sourceIds）を付けます。未確認の値は計算から除外されます。</p>
+      <p>まず試す場合は、教材用のサンプルを読み込んでください（実在の機種の値ではありません）。<a href="sample-profile.json" download>サンプルプロファイル JSON をダウンロード</a></p>
+    </details>
     <label>プロファイル JSON を読み込む <input type="file" id="profile-file" accept=".json,application/json"></label>
     <label>使用する機種 <select id="profile"></select></label>
     <p id="profile-meta"></p>
@@ -58,6 +67,7 @@
           </fieldset>
           <label>メモ <textarea id="memo" rows="2"></textarea></label>
         </details>
+        <p id="record-reason" class="muted" role="status"></p>
         <button class="primary" type="submit">セッションを保存</button>
       </fieldset>
     </form>
@@ -98,6 +108,7 @@
         <label>総回転数（G） <input id="estimate-games" type="number" inputmode="numeric" min="1" step="1" required></label>
         <p class="muted">未観測は空欄にし、観測して 0 回なら 0 を入力します。親イベント回数は対応するカウント欄を共有します。</p>
         <div class="fields" id="estimate-counts"></div>
+        <p id="estimate-reason-near" class="muted" role="status"></p>
         <button class="primary" type="submit">設定ごとの事後確率を計算</button>
       </fieldset>
     </form>
@@ -112,6 +123,9 @@
       <div id="results" aria-live="polite"></div>
     </section>
   </section>
+  <footer class="footer">
+    Slot Academy｜非公式の教育用教材。実機画像は未使用。18歳未満の遊技不可。<a href="../advanced.html#resources">資料について</a>
+  </footer>
 </main>
 </body>
 </html>

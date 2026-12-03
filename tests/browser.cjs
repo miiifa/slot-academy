@@ -64,6 +64,14 @@ const fs = require("node:fs");
         (await page.locator("#chapterContent details").getAttribute("open")) !==
           null,
       );
+      // 章の下部に目次・入口への戻り導線がある
+      assert.ok(
+        (await page.locator('#chapterContent a[href="#learn"]').count()) >= 1,
+      );
+      assert.ok(
+        (await page.locator('#chapterContent a[href="index.html"]').count()) >=
+          1,
+      );
       // 目次リンクからも章へ移動できる
       await page.locator("#chapterNav a").first().click();
       await page.waitForFunction(() =>
@@ -71,23 +79,43 @@ const fs = require("node:fs");
           .querySelector("#chapterContent h2")
           .textContent.includes("1."),
       );
-      // 辞典：検索ヒットと0件
+      // 章指定なしの #learn では目次への案内が主役になる
+      await page.locator('[data-view="learn"]').click();
+      await page.waitForFunction(() =>
+        document
+          .querySelector("#chapterContent")
+          .textContent.includes("目次から章を選んでください"),
+      );
+      // 辞典：検索ヒット件数の表示と0件時の案内リンク
       await page.locator('[data-view="words"]').click();
       await page.fill("#termSearch", "純増");
       assert.ok((await page.locator("#glossary .term").count()) > 0);
+      assert.match(await page.locator("#glossaryCount").textContent(), /件/);
       await page.fill("#termSearch", "zzzz");
       assert.match(await page.locator("#glossary").textContent(), /ありません/);
-      // 理解度確認：回答→次へ→最初から
+      assert.equal(
+        await page.locator('#glossary a[href="#learn"]').count(),
+        1,
+      );
+      // 理解度確認：関連章リンクは回答後のみ、正解数は回答直後に更新され、
+      // 進捗は再読込しても復元される
       await page.locator('[data-view="quiz"]').click();
+      assert.ok(await page.locator("#quizChapter").isHidden());
       await page.locator("#choices button").first().click();
-      assert.ok((await page.locator("#feedback").textContent()).length > 0);
+      assert.match(await page.locator("#feedback").textContent(), /正解/);
+      assert.match(await page.locator("#quizCounter").textContent(), /正解 1/);
+      assert.ok(await page.locator("#quizChapter").isVisible());
       await page.click("#quizNext");
+      assert.match(await page.locator("#quizCounter").textContent(), /^2 /);
+      await page.reload();
+      await page.locator('[data-view="quiz"]').click();
       assert.match(await page.locator("#quizCounter").textContent(), /^2 /);
       await page.click("#quizRestart");
       assert.match(await page.locator("#quizCounter").textContent(), /^1 /);
-      // 資料：印刷ボタンがある（旧デモ・機種別へのリンクはない）
+      // 資料：印刷ボタンと出典一覧がある（旧デモ・機種別へのリンクはない）
       await page.locator('[data-view="resources"]').click();
       assert.ok(await page.locator("#printBook").count());
+      assert.ok((await page.locator("#sourceList a").count()) >= 14);
       assert.equal(await page.locator('a[href*="demo"]').count(), 0);
       assert.equal(await page.locator('a[href*="#sim"]').count(), 0);
       assert.equal(await page.locator('a[href*="#machine"]').count(), 0);

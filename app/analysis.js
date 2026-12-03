@@ -139,10 +139,16 @@ function selectProfile() {
       ([...checked, ...(missingDate ? ['未記録あり'] : [])].join('、') || '—')
     : 'JSON を読み込んで機種を選択してください。';
   $('session-fields').disabled = !profile || !logReadable;
+  $('record-reason').textContent = !profile
+    ? '機種プロファイルを選択すると入力できます。'
+    : !logReadable
+      ? '保存済み記録を読み込めなかったため、記録は無効です。'
+      : '';
   const hasTable = Boolean(profile?.analysis?.settingTables);
   $('estimate-fields').disabled = !hasTable || !items.length;
   $('estimate-reason').textContent = !profile ? '先に機種プロファイルを選択してください。'
     : !hasTable || !items.length ? '設定別確率テーブルが未登録です。' : '';
+  $('estimate-reason-near').textContent = $('estimate-reason').textContent;
   $('estimate-form').reset();
   $('results').replaceChildren();
   $('estimate-status').textContent = '';
