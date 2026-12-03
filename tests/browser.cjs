@@ -29,15 +29,22 @@ const fs = require("node:fs");
           false,
           label + " overflow " + width,
         );
-      // 入口：全体像→基礎教科書の導線
+      // 入口：共通ヘッダー（全6ラベル）と全体像→基礎6単元の導線
       await page.goto(root.replace(/\/$/, "")+"/index.html");
+      assert.equal(await page.locator(".site-nav a").count(), 6);
+      assert.equal(await page.locator("button.back").count(), 0);
       await page.locator('[data-to="journey"]').first().click();
       for (let i = 0; i < 4; i++) await page.click("#next");
       assert.match(await page.locator("#stage-title").textContent(), /引き戻し/);
       await noOverflow("journey");
-      await page.locator('[data-to="book"]').last().click();
+      await page.locator('.site-nav a[data-nav="book"]').click();
       await page.waitForSelector("#book.active");
-      assert.match(await page.locator("#book h1").textContent(), /基礎教科書/);
+      assert.match(await page.locator("#book h1").textContent(), /基礎6単元/);
+      assert.ok(
+        await page
+          .locator('.site-nav a[data-nav="book"]')
+          .evaluate((e) => e.classList.contains("active")),
+      );
       await noOverflow("book");
       // advanced：全ビューの切替と横はみ出し
       await page.goto(root.replace(/\/$/, "")+"/advanced.html");
@@ -64,14 +71,18 @@ const fs = require("node:fs");
         (await page.locator("#chapterContent details").getAttribute("open")) !==
           null,
       );
-      // 章の下部に目次・入口への戻り導線がある
-      assert.ok(
-        (await page.locator('#chapterContent a[href="#learn"]').count()) >= 1,
+      // 章移動は目次に一本化され、章末の前後章ボタンは置かない。
+      // 遷移はスティッキーヘッダーから常に行える（最下部でも見えている）
+      assert.equal(
+        await page.locator("#chapterContent .chapter-controls").count(),
+        0,
       );
-      assert.ok(
-        (await page.locator('#chapterContent a[href="index.html"]').count()) >=
-          1,
+      assert.equal(await page.locator(".back-link").count(), 0);
+      await page.evaluate(() =>
+        window.scrollTo(0, document.body.scrollHeight),
       );
+      assert.ok(await page.locator(".site-header").isVisible());
+      assert.equal(await page.locator(".site-nav a").count(), 6);
       // 目次リンクからも章へ移動できる
       await page.locator("#chapterNav a").first().click();
       await page.waitForFunction(() =>

@@ -73,7 +73,7 @@ function route(focusGuide = false) {
       chapter = found;
       renderChapter();
     } else {
-      // 章指定なし・存在しない章IDでは、前の章を残したり第1章へ
+      // 章指定なし・存在しない章IDでは、直前の表示を残したり第1章へ
       // 無言で飛ばしたりせず、目次を主役にする。
       renderTocGuide();
       if (focusGuide) focusToc();
@@ -141,14 +141,6 @@ function renderChapter() {
     panel.scrollTop =
       current.offsetTop - panel.clientHeight / 2 + current.clientHeight / 2;
   }
-  const nav = el("div", undefined, "chapter-controls");
-  const i = chapters.indexOf(chapter);
-  if (i > 0) nav.append(link("← 前の章", chapterHref(chapters[i - 1].id)));
-  nav.append(link("目次へ", "#learn"), link("入口へ", "index.html"));
-  if (i < chapters.length - 1)
-    nav.append(link("次の章 →", chapterHref(chapters[i + 1].id)));
-  else nav.append(link("理解度を確認 →", "#quiz"));
-  target.append(nav);
 }
 function renderTocGuide() {
   const target = $("chapterContent");
@@ -352,7 +344,7 @@ function renderSources() {
 }
 // 同じハッシュへのリンク（例：資料ビュー表示中のフッター「資料について」）は
 // hashchange が発火せず無反応になるため、クリックで明示的に再表示する。
-document.querySelectorAll(".nav a, .footer a").forEach((a) => {
+document.querySelectorAll(".site-nav a, .footer a").forEach((a) => {
   a.addEventListener("click", (e) => {
     if (!a.hash || a.hash !== location.hash) return;
     e.preventDefault();
