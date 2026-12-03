@@ -31,7 +31,8 @@
               教科書19章（基礎10章・応用9章）、
               用語辞典、理解度確認を置いています。入口ページの基礎教科書
               6単元で全体像をつかんだあと、詳しく読みたい章へ進んでください。
-              上の目次（①〜⑤）で、入口ページとこのページを行き来できます。
+              進む順番は入口ページと同じ ①→⑤ の1本道で、上の目次から
+              入口ページとこのページを行き来できます。
             </p>
           </div>
         </div>
@@ -87,7 +88,9 @@
             type="search"
             placeholder="例：純増、目押し、引き戻し"
           />
+          <p id="glossaryCount" class="muted" role="status"></p>
           <div id="glossary" class="glossary"></div>
+          <p><a class="back-link" href="index.html">← 入口に戻る</a></p>
         </section>
         <section
           id="view-quiz"
@@ -101,12 +104,13 @@
             <h3 id="question"></h3>
             <div id="choices"></div>
             <p id="feedback" role="status"></p>
-            <a id="quizChapter" href="#learn">関連する章を読む</a>
+            <a id="quizChapter" href="#learn" hidden>関連する章を読む</a>
             <p>
               <button id="quizNext" class="btn primary">次の問題</button>
               <button id="quizRestart" class="btn ghost">最初から</button>
             </p>
           </div>
+          <p><a class="back-link" href="index.html">← 入口に戻る</a></p>
         </section>
         <section
           id="view-resources"
@@ -119,9 +123,9 @@
               学習の入口はトップページ（index.html）です。教科書19章はこのページでブラウザーで読めます。本文は機種を特定しない共通の仕組みを扱い、数値は教材用の説明値です。
             </p>
             <p>
-              旧デモ・機種別資料・出典の確認記録は、リポジトリの
+              旧デモ・機種別資料は、リポジトリの
               <code>archive/</code>
-              に保管しています（サイトでは配信していません）。
+              に保管しています（サイトでは配信していません）。出典の確認記録は下に一覧表示します。
             </p>
             <p>
               PDF原本・実画像・ZIPは未移管です。存在しないPDFへのリンクは設けていません。
@@ -131,6 +135,14 @@
               ブラウザーの印刷機能で現在の19章を保存できます。旧PDFと同一ではありません。
             </p>
           </div>
+          <div class="card">
+            <h3>出典・確認記録（全14件）</h3>
+            <p class="muted">
+              保管中の機種別資料の作成に使った出典です。解析サイトの値は自社調査値・推察を含み、メーカー公表値とは区別しています。本文に使っていない出典も、確認状態が分かるよう含めています。
+            </p>
+            <ul id="sourceList"></ul>
+          </div>
+          <p><a class="back-link" href="index.html">← 入口に戻る</a></p>
         </section>
       </main>
       <footer class="footer">

@@ -1,5 +1,6 @@
 import { chapters } from "./textbook.js";
 import { dictionary } from "./glossary.js";
+import { sources } from "./sources.js";
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => {
   const n = document.createElement(tag);
@@ -15,14 +16,68 @@ const link = (text, href) => {
 let chapter = chapters[0];
 let quizIndex = 0,
   quizScore = 0,
-  answered = false;
+  answered = false,
+  quizPicked = null,
+  quizFinished = false;
+const QUIZ_KEY = "slot-academy.quiz.v1";
+function saveQuiz() {
+  try {
+    localStorage.setItem(
+      QUIZ_KEY,
+      JSON.stringify({
+        index: quizIndex,
+        score: quizScore,
+        picked: quizPicked,
+        finished: quizFinished,
+      }),
+    );
+  } catch {
+    // 保存できなくても確認自体は続けられる。
+  }
+}
+function loadQuiz() {
+  try {
+    const s = JSON.parse(localStorage.getItem(QUIZ_KEY));
+    if (
+      s &&
+      Number.isInteger(s.index) &&
+      s.index >= 0 &&
+      s.index < chapters.length &&
+      Number.isInteger(s.score) &&
+      s.score >= 0 &&
+      s.score <= chapters.length &&
+      (s.picked === null || s.picked === 0 || s.picked === 1)
+    ) {
+      quizIndex = s.index;
+      quizScore = s.score;
+      quizPicked = s.picked;
+      quizFinished = Boolean(s.finished);
+    }
+  } catch {
+    // 壊れた保存値は無視して最初から始める。
+  }
+}
 const ids = ["learn", "words", "quiz", "resources"];
-function route() {
+function focusToc() {
+  const panel = document.querySelector(".chapter-index");
+  if (panel) panel.scrollIntoView({ block: "start" });
+}
+function route(focusGuide = false) {
   const [view, chapterId] = location.hash.slice(1).split("/");
   const active = ids.includes(view) ? view : "learn";
-  if (active === "learn" && chapterId) {
-    chapter = chapters.find((c) => c.id === chapterId) || chapters[0];
-    renderChapter();
+  if (active === "learn") {
+    const found = chapterId
+      ? chapters.find((c) => c.id === chapterId)
+      : undefined;
+    if (found) {
+      chapter = found;
+      renderChapter();
+    } else {
+      // 章指定なし・存在しない章IDでは、前の章を残したり第1章へ
+      // 無言で飛ばしたりせず、目次を主役にする。
+      renderTocGuide();
+      if (focusGuide) focusToc();
+    }
   }
   document.querySelectorAll("main>.view").forEach((n) => {
     n.classList.toggle("active", n.id === "view-" + active);
@@ -79,13 +134,41 @@ function renderChapter() {
       a.setAttribute("aria-current", "true");
     else a.removeAttribute("aria-current");
   });
+  // 目次パネル内だけをスクロールし、現在章を見える位置へ寄せる。
+  const current = document.querySelector('#chapterNav a[aria-current="true"]');
+  const panel = document.querySelector(".chapter-index");
+  if (current && panel && panel.scrollHeight > panel.clientHeight) {
+    panel.scrollTop =
+      current.offsetTop - panel.clientHeight / 2 + current.clientHeight / 2;
+  }
   const nav = el("div", undefined, "chapter-controls");
   const i = chapters.indexOf(chapter);
   if (i > 0) nav.append(link("← 前の章", chapterHref(chapters[i - 1].id)));
+  nav.append(link("目次へ", "#learn"), link("入口へ", "index.html"));
   if (i < chapters.length - 1)
     nav.append(link("次の章 →", chapterHref(chapters[i + 1].id)));
   else nav.append(link("理解度を確認 →", "#quiz"));
   target.append(nav);
+}
+function renderTocGuide() {
+  const target = $("chapterContent");
+  const wrap = el("div");
+  wrap.append(
+    el("h2", "目次から章を選んでください"),
+    el(
+      "p",
+      "教科書は全19章（基礎10章・応用9章）です。目次から読みたい章を選ぶと、ここに本文を表示します。",
+    ),
+    el(
+      "p",
+      "初めての人は第1章から順に、特定のテーマを知りたい人は目次から直接その章へ進んでください。",
+    ),
+  );
+  target.replaceChildren(wrap);
+  document
+    .querySelectorAll("#chapterNav a")
+    .forEach((a) => a.removeAttribute("aria-current"));
+  $("chapterSelect").value = "";
 }
 const partRanges = {};
 chapters.forEach((c, i) => {
@@ -115,15 +198,19 @@ function renderGlossary(q = "") {
   const list = dictionary.filter(([term, body]) =>
     (term + body).toLowerCase().includes(q.toLowerCase()),
   );
+  $("glossaryCount").textContent = q
+    ? `「${q}」の検索結果：${list.length}件`
+    : `全${list.length}件`;
   list.forEach(([term, body]) => {
     const item = el("div", undefined, "term");
     item.append(el("b", term), el("p", body));
     target.append(item);
   });
-  if (!list.length)
-    target.append(
-      el("p", "一致する用語がありません。章の重要用語も確認してください。"),
-    );
+  if (!list.length) {
+    const p = el("p", "一致する用語がありません。各章の");
+    p.append(link("章の重要用語", "#learn"), "も確認してください。");
+    target.append(p);
+  }
 }
 $("termSearch").oninput = (e) => renderGlossary(e.target.value);
 const distractors = [
@@ -156,15 +243,39 @@ const distractors = [
   "原稿に確認日があれば、今回も再確認できたことになる。",
   "過去の結果の並びから、次回の抽選結果を予測できる。",
 ];
-function renderQuiz() {
-  answered = false;
-  const c = chapters[quizIndex];
+function updateQuizCounter() {
   $("quizCounter").textContent =
     quizIndex + 1 + " / " + chapters.length + "問｜正解 " + quizScore;
+}
+function showAnswer(picked, restoring = false) {
+  const c = chapters[quizIndex];
+  const correctIndex = quizIndex % 2;
+  answered = true;
+  quizPicked = picked;
+  if (!restoring && picked === correctIndex) quizScore++;
+  updateQuizCounter();
+  $("feedback").textContent =
+    (picked === correctIndex ? "正解。" : "不正解。") + c.a;
+  [...$("choices").children].forEach((n, j) => {
+    n.disabled = true;
+    n.classList.toggle("correct", j === correctIndex);
+    n.classList.toggle("incorrect", j === picked && picked !== correctIndex);
+  });
+  $("quizChapter").hidden = false;
+  $("quizNext").disabled = false;
+  saveQuiz();
+}
+function renderQuiz() {
+  answered = false;
+  const picked = quizPicked;
+  quizPicked = null;
+  const c = chapters[quizIndex];
+  updateQuizCounter();
   $("question").textContent = c.q;
   $("feedback").textContent = "";
   $("choices").replaceChildren();
   $("quizNext").disabled = true;
+  $("quizChapter").hidden = true;
   $("quizChapter").href = chapterHref(c.id);
   const correctIndex = quizIndex % 2;
   const answers =
@@ -175,36 +286,42 @@ function renderQuiz() {
     const b = el("button", text, "quiz-choice");
     b.onclick = () => {
       if (answered) return;
-      answered = true;
-      if (i === correctIndex) quizScore++;
-      $("feedback").textContent =
-        (i === correctIndex ? "正解。" : "もう一度確認しましょう。") + c.a;
-      [...$("choices").children].forEach((n, j) => {
-        n.disabled = true;
-        n.classList.toggle("correct", j === correctIndex);
-      });
-      $("quizNext").disabled = false;
+      showAnswer(i);
     };
     $("choices").append(b);
   });
+  if (picked !== null) showAnswer(picked, true);
+}
+function renderQuizFinish() {
+  updateQuizCounter();
+  $("question").textContent =
+    "全" + chapters.length + "問終了：" + quizScore + "問正解";
+  $("choices").replaceChildren();
+  $("feedback").textContent =
+    "関連する章を読み返し、自分の言葉で説明できるか確認してください。";
+  $("quizChapter").href = chapterHref(chapters[quizIndex].id);
+  $("quizChapter").hidden = false;
+  $("quizNext").disabled = true;
 }
 $("quizNext").onclick = () => {
   if (!answered) return;
   if (quizIndex === chapters.length - 1) {
-    $("question").textContent =
-      "全" + chapters.length + "問終了：" + quizScore + "問正解";
-    $("choices").replaceChildren();
-    $("feedback").textContent =
-      "関連する章を読み返し、自分の言葉で説明できるか確認してください。";
-    $("quizNext").disabled = true;
+    quizFinished = true;
+    saveQuiz();
+    renderQuizFinish();
   } else {
     quizIndex++;
+    quizPicked = null;
+    saveQuiz();
     renderQuiz();
   }
 };
 $("quizRestart").onclick = () => {
   quizIndex = 0;
   quizScore = 0;
+  quizPicked = null;
+  quizFinished = false;
+  saveQuiz();
   renderQuiz();
 };
 $("printBook").onclick = () => {
@@ -214,8 +331,43 @@ $("printBook").onclick = () => {
   window.print();
   renderChapter();
 };
-window.addEventListener("hashchange", route);
+function renderSources() {
+  const list = $("sourceList");
+  if (!list) return;
+  for (const s of sources) {
+    const item = el("li");
+    const a = link(s.name, s.url);
+    a.target = "_blank";
+    a.rel = "noopener";
+    item.append(
+      a,
+      el(
+        "span",
+        s.status + "（確認日：" + (s.checked ?? "未確認") + "）",
+        "src-status",
+      ),
+    );
+    list.append(item);
+  }
+}
+// 同じハッシュへのリンク（例：資料ビュー表示中のフッター「資料について」）は
+// hashchange が発火せず無反応になるため、クリックで明示的に再表示する。
+document.querySelectorAll(".nav a, .footer a").forEach((a) => {
+  a.addEventListener("click", (e) => {
+    if (!a.hash || a.hash !== location.hash) return;
+    e.preventDefault();
+    route(a.hash === "#learn");
+    const active = document.querySelector("main>.view.active");
+    if (active) active.scrollIntoView({ block: "start" });
+  });
+});
+window.addEventListener("hashchange", () =>
+  route(location.hash === "#learn" || location.hash === "#learn/"),
+);
+loadQuiz();
 renderGlossary();
+renderSources();
 renderChapter();
-renderQuiz();
+if (quizFinished) renderQuizFinish();
+else renderQuiz();
 route();
