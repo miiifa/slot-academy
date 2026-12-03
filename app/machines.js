@@ -1,48 +1,50 @@
 // 実機情報と教材のパラメーターを同じフィールドに入れない。
 import { sources, sao2Facts, settingSpecs } from "./sao2.js";
 export { sources };
+// 章リンクは共通編（基礎・応用）の章へ向ける。旧SAO2編（第20〜28章）は
+// archive/sao2-textbook-chapters.js に保管し、サイトからは外した（2026-12-03）。
 const saoNodes = {
   normal: {
     name: "通常時",
     limit: 8,
     goal: "教材の8G目、またはレア役の教材抽選でCZへ",
-    chapter: "s-normal",
+    chapter: "b-mode",
   },
   cz: {
     name: "CZ｜スコードロンバトル",
     limit: 5,
     goal: "教材の最終Gで成功・失敗を判定",
-    chapter: "s-cz",
+    chapter: "b-bonus",
   },
   at: {
     name: "AT｜Bullet of Bullets",
     limit: 8,
     goal: "教材ゲージを消化。レア役で上乗せ・上位CZ権利",
-    chapter: "s-at",
+    chapter: "b-add",
   },
   last: {
     name: "ラストアタック（教材）",
     limit: 5,
     goal: "教材最終GでAT再開、失敗ならAT終了後へ",
-    chapter: "s-return",
+    chapter: "b-return",
   },
   uppercz: {
     name: "上位CZ｜デス・ガンバトル",
     limit: 3,
     goal: "教材最終Gで上位ATへの成功・失敗判定",
-    chapter: "s-upper",
+    chapter: "b-add",
   },
   upper: {
     name: "上位AT｜FULL DIVE",
     limit: 8,
     goal: "教材ゲージ消化後は上位CZへ再挑戦",
-    chapter: "s-upper",
+    chapter: "b-add",
   },
   return: {
     name: "AT終了後｜引き戻し練習",
     limit: 50,
     goal: "教材では各Gで抽選。50G終了時に通常時へ",
-    chapter: "s-return",
+    chapter: "b-return",
   },
 };
 export const machines = {

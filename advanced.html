@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
-    <meta name="theme-color" content="#091220" />
+    <meta name="theme-color" content="#f6f8fa" />
     <meta
       name="description"
       content="基礎から学び、操作とフローで理解するスロット教材。SAO2を題材にした非公式の簡略デモ。"
@@ -19,19 +19,19 @@
     <a class="skip" href="#main">本文へ移動</a>
     <div class="wrap">
       <header class="top">
-        <div class="logo">
-          <span class="logo-mark">▥</span> SLOT ACADEMY
-          <span class="tag">無料の非公式教材</span>
+        <div class="topline">
+          <div class="logo">▤ SLOT ACADEMY</div>
+          <span class="tag">無料・非公式教材</span>
         </div>
         <div class="hero">
           <div>
             <div class="eyebrow">LEARN → TRY → UNDERSTAND</div>
             <h1>仕組みを学ぶ。<br />動かして、理解する。</h1>
             <p class="muted">
-              ここは詳細レイヤーです。学習の入口はトップページ（全体像 →
-              おためし → 基礎教科書6単元 → 実機の打ち方）で、詳しい内容を
-              ここに置いています。28章の教科書・操作デモ・機種別教材・
-              用語辞典・理解度確認のあいだは、いつでも行き来できます。
+              教科書19章（基礎10章・応用9章）、操作デモ、機種別教材、
+              用語辞典、理解度確認を置いています。入口ページの基礎教科書
+              6単元で全体像をつかんだあと、詳しく読みたい章へ進んでください。
+              上の目次（①〜⑦）で、入口ページとこのページを行き来できます。
             </p>
           </div>
         </div>
@@ -40,28 +40,36 @@
         </p>
       </header>
       <nav class="nav" aria-label="学習メニュー">
-        <a href="#learn" data-view="learn">基礎・応用教科書</a
-        ><a href="#sim" data-view="sim">操作デモ・フロー</a
-        ><a href="#machine" data-view="machine">機種を選ぶ</a
-        ><a href="#words" data-view="words">用語辞典</a
-        ><a href="#quiz" data-view="quiz">理解度確認</a
-        ><a href="#resources" data-view="resources">資料・出典</a>
+        <a href="index.html#journey">① 全体像</a
+        ><a href="index.html#sim">② おためし</a
+        ><a href="index.html#book">③ 基礎6単元</a
+        ><a href="#learn" data-view="learn">④ 教科書19章</a
+        ><a href="#sim" data-view="sim">⑤ 操作デモ</a
+        ><a href="#words" data-view="words">⑥ 用語辞典</a
+        ><a href="#quiz" data-view="quiz">⑦ 理解度確認</a>
       </nav>
-      <p><a href="index.html">← 全体像・簡単操作へ戻る</a></p><main id="main" tabindex="-1">
+      <nav class="nav subnav" aria-label="そのほかの教材">
+        <a href="index.html#reels">実機の打ち方</a
+        ><a href="#machine" data-view="machine">機種別ライブラリー</a
+        ><a href="#resources" data-view="resources">資料・出典</a
+        ><a href="app/analysis.html">分析</a>
+      </nav>
+      <p><a class="back-link" href="index.html">← 入口に戻る</a></p><main id="main" tabindex="-1">
         <section
           id="view-learn"
           class="view active"
           aria-labelledby="learnTitle"
         >
-          <h2 id="learnTitle">共通基礎 → 応用 → SAO2</h2>
+          <h2 id="learnTitle">教科書 全19章（基礎 → 応用）</h2>
           <p class="muted">
-            各章の目標・図解・例・復習を順に確認します。第1〜10章は「詳細編」です。トップページの基礎教科書6単元（要約編）で全体をつかんだあと、辞書的に読む位置づけです。
+            各章の目標・図解・例・復習を順に確認します。第1〜10章が基礎、第11〜19章が応用です。入口ページの基礎教科書6単元で全体像をつかんだあと、辞書的に読む位置づけです。左の目次から読みたい章へ進めます。
           </p>
           <div class="learning-layout">
             <aside class="card chapter-index">
-              <label for="chapterSelect">読みたい章</label
-              ><select id="chapterSelect"></select>
+              <h3 class="toc-title">目次（全19章）</h3>
               <div id="chapterNav"></div>
+              <label for="chapterSelect">プルダウンでも選べます</label
+              ><select id="chapterSelect"></select>
             </aside>
             <article
               id="chapterContent"
@@ -231,15 +239,12 @@
           <h2 id="resourcesTitle">資料と確認状況</h2>
           <div class="card">
             <p>
-              学習の入口はトップページ（index.html）です。28章はこの詳細レイヤーでブラウザーで読めます。元のMarkdown・図解・旧デモは引き継ぎ資料として保存しています。現在の教材の主要項目は出典本文と照合しましたが、保管資料全体の校訂は未完了です。<a
+              学習の入口はトップページ（index.html）です。教科書19章はこのページでブラウザーで読めます。旧デモは引き継ぎ資料として保存しています。現在の教材の主要項目は出典本文と照合しましたが、保管資料全体の校訂は未完了です。<a
                 href="docs/SOURCES.md"
                 >確認範囲と未判明事項</a
               >を確認してください。
             </p>
             <p>
-              <a href="docs/sao2-textbook.md">既存原稿（再照合前）</a> ／
-              <a href="docs/sao2-textbook-legacy.html">旧教科書（再照合前）</a>
-              ／ <a href="docs/sao2-visual-guide.html">旧図解（再照合前）</a> ／
               <a href="demo/index.html">旧デモ（保管用）</a>
             </p>
             <p>
@@ -250,7 +255,7 @@
             </p>
             <button class="btn" id="printBook">教科書を印刷・PDF保存</button>
             <p class="small">
-              ブラウザーの印刷機能で現在の28章を保存できます。旧PDFと同一ではありません。
+              ブラウザーの印刷機能で現在の19章を保存できます。旧PDFと同一ではありません。
             </p>
           </div>
           <div id="sourceList" class="card"></div>

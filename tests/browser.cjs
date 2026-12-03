@@ -42,11 +42,11 @@ const fs = require("node:fs");
         );
       }
       await page.locator('[data-view="learn"]').click();
-      await page.selectOption("#chapterSelect", "s-return");
+      await page.selectOption("#chapterSelect", "b-return");
       await page.waitForFunction(() =>
         document
           .querySelector("#chapterContent h2")
-          .textContent.includes("26."),
+          .textContent.includes("8."),
       );
       await page.locator("#chapterContent summary").click();
       assert.ok(
@@ -101,7 +101,7 @@ const fs = require("node:fs");
       await page.waitForSelector("#view-learn.active");
       assert.match(
         await page.locator("#chapterContent h2").textContent(),
-        /24\./,
+        /7\./,
       );
       await page.locator('[data-view="sim"]').click();
       await page.selectOption("#simMachine", "lab");
@@ -158,18 +158,18 @@ const fs = require("node:fs");
       await play();
       assert.match(await page.locator("#scWins").textContent(), /1勝/);
       await page.locator('[data-view="learn"]').click();
-      await page.selectOption("#chapterSelect", "s-return");
+      await page.selectOption("#chapterSelect", "b-return");
       await page.waitForFunction(() =>
         document
           .querySelector("#chapterContent h2")
-          .textContent.includes("26."),
+          .textContent.includes("8."),
       );
-      assert.ok((await page.locator(".chapter-sources a").count()) >= 2);
-      assert.match(await page.locator("#chapterContent").textContent(), /濃厚/);
       assert.match(
         await page.locator("#chapterContent").textContent(),
-        /2026-10-26/,
+        /引き戻しはAT等の終了後/,
       );
+      await page.locator('[data-view="resources"]').click();
+      assert.ok((await page.locator("#sourceList a").count()) >= 2);
       await page.locator('[data-view="words"]').click();
       await page.fill("#termSearch", "純増");
       assert.ok((await page.locator("#glossary .term").count()) > 0);
