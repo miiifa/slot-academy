@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { chapters } from "../app/textbook.js";
-import { machines, sources } from "../app/machines.js";
+import { dictionary } from "../app/glossary.js";
 test("章は基礎→応用、全章に目標・用語・本文・図・例・復習", () => {
   assert.equal(chapters.length, 19);
   assert.equal(new Set(chapters.map((c) => c.id)).size, 19);
@@ -16,29 +16,20 @@ test("章は基礎→応用、全章に目標・用語・本文・図・例・�
     assert.ok(c.flow.length >= 3);
   }
 });
-test("全機種の状態・分岐・教材リンクを検証", () => {
-  for (const m of Object.values(machines)) {
-    assert.ok(m.nodes[m.start]);
-    for (const node of Object.values(m.nodes))
-      assert.ok(chapters.some((c) => c.id === node.chapter));
-    for (const [from, to] of m.edges) {
-      assert.ok(m.nodes[from]);
-      assert.ok(m.nodes[to]);
-    }
-    for (const source of m.sources)
-      assert.ok(sources.find((s) => s.id === source));
-  }
-  assert.equal(machines.lab.fictional, true);
-  assert.ok(
-    sources.some((s) => s.id === "return" && s.checked === "2026-10-26"),
-  );
-  assert.equal(sources.find((s) => s.id === "nana").checked, null);
+test("教科書に機種特化（SAO2）の内容が残っていない", () => {
   for (const c of chapters) {
-    for (const id of c.sourceIds || [])
-      assert.ok(
-        sources.find((s) => s.id === id && s.checked),
-        c.id + " " + id,
-      );
+    for (const field of ["title", "goal", "terms", "body", "example", "q", "a"])
+      assert.doesNotMatch(c[field], /SAO/i, c.id + field);
+  }
+  for (const [term, body] of dictionary) {
+    assert.doesNotMatch(term + body, /SAO/i, term);
+  }
+  assert.ok(!dictionary.some(([term]) => term === "スナイパーチャンス"));
+  assert.ok(!dictionary.some(([term]) => term === "ラストアタック"));
+  for (const page of ["index.html", "advanced.html"]) {
+    const html = readFileSync(new URL("../" + page, import.meta.url), "utf8");
+    assert.doesNotMatch(html, /SAO/i, page);
+    assert.doesNotMatch(html, /#sim|#machine|#reels/, page);
   }
 });
 test("入口が参照するローカル資産が存在・未存在PDFはリンクしない", () => {
