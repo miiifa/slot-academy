@@ -387,7 +387,7 @@ function renderMachine(m = sim.machine) {
     el("h3", "教材と関連資料"),
   );
   target.append(
-    link("機種別の教科書", chapterHref(m.fictional ? "b-aim" : "s-spec")),
+    link("機種別の教科書", chapterHref(m.fictional ? "b-aim" : "b-flow")),
   );
   if (m.sources.length) {
     const holder = el("div");
