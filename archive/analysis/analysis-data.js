@@ -1,3 +1,8 @@
+// 保管用アーカイブ：分析ツール一式。
+// 2026-12-03、教科書サイトから切り離した（ユーザーの指示：機種特化コンテンツは
+// Space 側へ寄せる）。サイトのどのコードからも読み込まれず、
+// scripts/build.mjs の配信対象にも含まれない。
+// 将来 Space 側へ移す可能性があるため、当時の内容のまま保持する。
 export const PROFILE_KEY = 'slot-academy.profiles.v1';
 export const LOG_KEY = 'slot-academy.playlog.v1';
 export const YEN_PER_MEDAL = 20;

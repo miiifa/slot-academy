@@ -19,15 +19,14 @@ npm run test:browser
 CHROMIUM_PATH=/usr/bin/chromium npm run test:browser
 ```
 
-`index.html` が現在の入口。①全体像 → ②基礎教科書6単元 → ③教科書19章 → ④用語辞典 → ⑤理解度確認 の順に進みます。19章（基礎10章・応用9章）と19問の復習は `advanced.html` にあります。実戦ツールの分析は `app/analysis.html` です（デモ・機種データには依存しません）。印刷メニューはWeb教材全章を印刷/PDF保存するもので、未移管の原本PDFとは別です。
+`index.html` が現在の入口。①全体像 → ②基礎教科書6単元 → ③教科書19章 → ④用語辞典 → ⑤理解度確認 の順に進みます。19章（基礎10章・応用9章）と19問の復習は `advanced.html` にあります。印刷メニューはWeb教材全章を印刷/PDF保存するもので、未移管の原本PDFとは別です。
 
 ## 実装と教材の境界
 
 - `app/textbook.js`: 教科書19章（基礎10章・応用9章）の本文データ。機種固有の数値・手順は含みません。
 - `app/glossary.js`: 用語辞典。機種固有用語は含みません。
 - `app/main.js`: `advanced.html` の章表示・目次・辞典検索・理解度確認・印刷。
-- `app/analysis.js` / `app/analysis-data.js`: 実戦記録の分析ツール。エンジンや機種データには依存しません。
-- 操作デモ（シミュレーター）とSAO2機種資料は 2026-12-03 にサイトから切り離し、`archive/` へ保管しました（後述）。
+- 操作デモ（シミュレーター）とSAO2機種資料、分析ツールは 2026-12-03 にサイトから切り離し、`archive/` へ保管しました（後述）。
 
 ## アーカイブ（サイト未配信）
 
@@ -35,6 +34,7 @@ CHROMIUM_PATH=/usr/bin/chromium npm run test:browser
 
 - `archive/sao2-textbook-chapters.js`: 旧SAO2編（第20〜28章）。
 - `archive/simulator/`: 操作デモ一式（`engine.js`、`machine-rules.js`、`machines.js`、`sao2.js`）。SAO2題材の状態遷移モデルと架空リールラボ、実機情報・出典データを含みます。保管コードの回帰確認として `tests/engine.test.js` はアーカイブ側を参照し続けます。
+- `archive/analysis/`: 分析ツール一式（`analysis.html`、`analysis.js`、`analysis-data.js`、`analysis.css`、サンプルプロファイル）。保管コードの回帰確認として `tests/site.test.js` の分析テストはアーカイブ側を参照し続けます。
 - `archive/old-demo.html`: 旧デモ（SAO2学習デモ）。
 - `archive/sao2-textbook.md`、`archive/sao2-textbook-legacy.html`、`archive/sao2-visual-guide.html`: 旧原稿・旧資料。
 - `archive/SOURCES.md`、`archive/ASSET_STATUS.md`: SAO2出典の確認記録と未移管資産の記録。
