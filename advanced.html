@@ -9,9 +9,9 @@
     <meta name="theme-color" content="#f6f8fa" />
     <meta
       name="description"
-      content="基礎から学び、操作とフローで理解するスロット教材。SAO2を題材にした非公式の簡略デモ。"
+      content="基礎から学ぶスロット教材。教科書19章・用語辞典・理解度確認を置いた非公式の学習ページ。"
     />
-    <title>Slot Academy｜学ぶ・触る・理解する</title>
+    <title>Slot Academy｜学ぶ・引く・確認する</title>
     <link rel="stylesheet" href="app/styles.css" />
     <script type="module" src="app/main.js"></script>
   </head>
@@ -25,33 +25,29 @@
         </div>
         <div class="hero">
           <div>
-            <div class="eyebrow">LEARN → TRY → UNDERSTAND</div>
-            <h1>仕組みを学ぶ。<br />動かして、理解する。</h1>
+            <div class="eyebrow">LEARN → LOOK UP → CHECK</div>
+            <h1>仕組みを学ぶ。<br />引いて、確認する。</h1>
             <p class="muted">
-              教科書19章（基礎10章・応用9章）、操作デモ、機種別教材、
+              教科書19章（基礎10章・応用9章）、
               用語辞典、理解度確認を置いています。入口ページの基礎教科書
               6単元で全体像をつかんだあと、詳しく読みたい章へ進んでください。
-              上の目次（①〜⑦）で、入口ページとこのページを行き来できます。
+              上の目次（①〜⑤）で、入口ページとこのページを行き来できます。
             </p>
           </div>
         </div>
         <p class="notice">
-          現金・課金なし。リール・確率・払い出し・G数は<strong>教材用の簡略モデル</strong>です。実機情報には出典と確認日を表示します。デモは実機の攻略や終了判断には使えません。
+          現金・課金なし。本文中の数値は<strong>教材用の説明値</strong>で、実機の仕様・確率を示すものではありません。実機の攻略や終了判断には使えません。
         </p>
       </header>
       <nav class="nav" aria-label="学習メニュー">
         <a href="index.html#journey">① 全体像</a
-        ><a href="index.html#sim">② おためし</a
-        ><a href="index.html#book">③ 基礎6単元</a
-        ><a href="#learn" data-view="learn">④ 教科書19章</a
-        ><a href="#sim" data-view="sim">⑤ 操作デモ</a
-        ><a href="#words" data-view="words">⑥ 用語辞典</a
-        ><a href="#quiz" data-view="quiz">⑦ 理解度確認</a>
+        ><a href="index.html#book">② 基礎6単元</a
+        ><a href="#learn" data-view="learn">③ 教科書19章</a
+        ><a href="#words" data-view="words">④ 用語辞典</a
+        ><a href="#quiz" data-view="quiz">⑤ 理解度確認</a>
       </nav>
       <nav class="nav subnav" aria-label="そのほかの教材">
-        <a href="index.html#reels">実機の打ち方</a
-        ><a href="#machine" data-view="machine">機種別ライブラリー</a
-        ><a href="#resources" data-view="resources">資料・出典</a
+        <a href="#resources" data-view="resources">資料</a
         ><a href="app/analysis.html">分析</a>
       </nav>
       <p><a class="back-link" href="index.html">← 入口に戻る</a></p><main id="main" tabindex="-1">
@@ -77,125 +73,6 @@
               tabindex="-1"
             ></article>
           </div>
-        </section>
-        <section id="view-sim" class="view" aria-labelledby="simTitle">
-          <h2 id="simTitle">操作と現在地を一緒に確認</h2>
-          <div class="picker">
-            <label
-              >練習機種
-              <select id="simMachine"></select></label
-            ><label
-              >次Gの成立役
-              <select id="forceRole">
-                <option value="">ランダム</option>
-                <option>ベル</option>
-                <option>リプレイ</option>
-                <option>チェリー</option>
-                <option>スイカ</option>
-                <option>ハズレ</option>
-              </select></label
-            ><label
-              >練習結果
-              <select id="outcome">
-                <option value="random">仮の抽選</option>
-                <option value="success">成功を体験</option>
-                <option value="failure">失敗を体験</option>
-              </select></label
-            >
-          </div>
-          <p class="small muted">
-            結果指定・練習移動は教材専用です。全機種で左→中→右の練習手順を使い、実機の押し順ナビ・リール制御は再現しません。
-          </p>
-          <div class="mobile-location" role="status" aria-live="polite">
-            <strong id="mobileWhere"></strong
-            ><button id="showFlow" class="btn">フローを見る ↓</button>
-          </div>
-          <div class="layout">
-            <div class="card">
-              <div class="card-header">
-                <h3 id="simMachineName"></h3>
-                <span class="sticker" id="phaseBadge"></span>
-              </div>
-              <div class="stats">
-                <div class="stat">
-                  <span>架空コイン</span><b id="credit"></b>
-                </div>
-                <div class="stat"><span>総消化G</span><b id="totalG"></b></div>
-                <div class="stat"><span>現在区間</span><b id="phaseG"></b></div>
-              </div>
-              <div class="display">
-                <h3 id="phaseName"></h3>
-                <p id="phaseGoal"></p>
-                <div class="reels">
-                  <div class="reel" id="reel0" aria-label="左リール"></div>
-                  <div class="reel" id="reel1" aria-label="中リール"></div>
-                  <div class="reel" id="reel2" aria-label="右リール"></div>
-                </div>
-                <p id="roleNote"></p>
-                <label class="aim"
-                  ><input id="aim" type="checkbox" checked />
-                  スイカを狙う（停止形の比較用）</label
-                >
-              </div>
-              <div
-                class="log"
-                role="status"
-                aria-live="polite"
-                id="message"
-              ></div>
-              <div class="actions">
-                <button id="betBtn" class="btn primary">① MAX BET</button
-                ><button id="leverBtn" class="btn secondary">② レバーON</button>
-              </div>
-              <div class="stop-buttons">
-                <button id="stop0" class="btn">左 STOP</button
-                ><button id="stop1" class="btn">中 STOP</button
-                ><button id="stop2" class="btn">右 STOP</button>
-              </div>
-              <p id="paid"></p>
-              <p id="scWins" role="status"></p>
-              <div class="quick-actions">
-                <button id="lastReturnBtn" class="btn">
-                  引き戻し50G目から練習</button
-                ><button id="rareReturnBtn" class="btn">
-                  50G目レア役を比較
-                </button>
-              </div>
-              <button id="resetBtn" class="btn ghost">
-                リセット・無料補充
-              </button>
-              <p class="small" id="modelNote"></p>
-            </div>
-            <aside class="card live-flow" aria-label="現在地付きゲームフロー">
-              <h3>今どこ？ 何を目指す？</h3>
-              <p id="whereCount" aria-live="polite"></p>
-              <div class="meter" aria-hidden="true"><i id="progress"></i></div>
-              <div id="flowNodes" class="flow"></div>
-              <details open>
-                <summary>成功・失敗と例外ルート</summary>
-                <ul id="edges"></ul>
-              </details>
-              <p id="whereWhy" role="status"></p>
-              <a id="relatedChapter" class="chip" href="#learn"
-                >この状態の教科書へ</a
-              >
-              <h3>最近の移動</h3>
-              <ol id="eventLog"></ol>
-              <p id="lastEnd" class="small"></p>
-            </aside>
-          </div>
-        </section>
-        <section
-          id="view-machine"
-          class="view content"
-          aria-labelledby="machineTitle"
-        >
-          <h2 id="machineTitle">機種別ライブラリー</h2>
-          <label
-            >機種
-            <select id="machineSelect"></select
-          ></label>
-          <div id="machineContent" class="card"></div>
         </section>
         <section
           id="view-words"
@@ -236,36 +113,31 @@
           class="view content"
           aria-labelledby="resourcesTitle"
         >
-          <h2 id="resourcesTitle">資料と確認状況</h2>
+          <h2 id="resourcesTitle">資料について</h2>
           <div class="card">
             <p>
-              学習の入口はトップページ（index.html）です。教科書19章はこのページでブラウザーで読めます。旧デモは引き継ぎ資料として保存しています。現在の教材の主要項目は出典本文と照合しましたが、保管資料全体の校訂は未完了です。<a
-                href="docs/SOURCES.md"
-                >確認範囲と未判明事項</a
-              >を確認してください。
+              学習の入口はトップページ（index.html）です。教科書19章はこのページでブラウザーで読めます。本文は機種を特定しない共通の仕組みを扱い、数値は教材用の説明値です。
             </p>
             <p>
-              <a href="demo/index.html">旧デモ（保管用）</a>
+              旧デモ・機種別資料・出典の確認記録は、リポジトリの
+              <code>archive/</code>
+              に保管しています（サイトでは配信していません）。
             </p>
             <p>
-              PDF原本・実画像・ZIPは未移管です。存在しないPDFへのリンクは設けていません。<a
-                href="docs/ASSET_STATUS.md"
-                >資産状況</a
-              >
+              PDF原本・実画像・ZIPは未移管です。存在しないPDFへのリンクは設けていません。
             </p>
             <button class="btn" id="printBook">教科書を印刷・PDF保存</button>
             <p class="small">
               ブラウザーの印刷機能で現在の19章を保存できます。旧PDFと同一ではありません。
             </p>
           </div>
-          <div id="sourceList" class="card"></div>
         </section>
       </main>
       <footer class="footer">
         Slot
-        Academy｜非公式の教育用シミュレーター。実機画像は未使用。18歳未満の遊技不可。<a
+        Academy｜非公式の教育用教材。実機画像は未使用。18歳未満の遊技不可。<a
           href="#resources"
-          >出典・未確認事項</a
+          >資料について</a
         >
       </footer>
     </div>

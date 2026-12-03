@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Simulator } from "../app/engine.js";
+// シミュレーターは2026-12-03にサイトから切り離し archive/simulator/ へ保管。
+// 保管コードの回帰確認として、テストはアーカイブ側を参照し続ける。
+import { Simulator } from "../archive/simulator/engine.js";
 const game = (s, role = "ハズレ", aim = true, order = [0, 1, 2]) => {
   assert.equal(s.bet(), true);
   s.force(role);
