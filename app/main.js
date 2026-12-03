@@ -99,10 +99,23 @@ function renderChapter() {
   else nav.append(link("理解度を確認 →", "#quiz"));
   target.append(nav);
 }
+const partRanges = {};
+chapters.forEach((c, i) => {
+  const range = (partRanges[c.part] ??= [i + 1, i + 1]);
+  range[1] = i + 1;
+});
+let lastPart = "";
 for (const c of chapters) {
   const option = el("option", c.part + "｜" + c.title);
   option.value = c.id;
   $("chapterSelect").append(option);
+  if (c.part !== lastPart) {
+    lastPart = c.part;
+    const [from, to] = partRanges[c.part];
+    $("chapterNav").append(
+      el("p", `${c.part}編（第${from}〜${to}章）`, "toc-group"),
+    );
+  }
   $("chapterNav").append(link(c.title, chapterHref(c.id)));
 }
 $("chapterSelect").onchange = (e) => {
@@ -483,7 +496,8 @@ function renderQuiz() {
 $("quizNext").onclick = () => {
   if (!answered) return;
   if (quizIndex === chapters.length - 1) {
-    $("question").textContent = "28問終了：" + quizScore + "問正解";
+    $("question").textContent =
+      "全" + chapters.length + "問終了：" + quizScore + "問正解";
     $("choices").replaceChildren();
     $("feedback").textContent =
       "関連する章を読み返し、デモで説明できるか確認してください。";

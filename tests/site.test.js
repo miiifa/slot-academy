@@ -3,12 +3,12 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { chapters } from "../app/textbook.js";
 import { machines, sources } from "../app/machines.js";
-test("章は基礎→応用→SAO2、全章に目標・用語・本文・図・例・復習", () => {
-  assert.equal(chapters.length, 28);
-  assert.equal(new Set(chapters.map((c) => c.id)).size, 28);
+test("章は基礎→応用、全章に目標・用語・本文・図・例・復習", () => {
+  assert.equal(chapters.length, 19);
+  assert.equal(new Set(chapters.map((c) => c.id)).size, 19);
   let order = 0;
   for (const c of chapters) {
-    const next = ["基礎", "応用", "SAO2"].indexOf(c.part);
+    const next = ["基礎", "応用"].indexOf(c.part);
     assert.ok(next >= order);
     order = next;
     for (const field of ["goal", "terms", "body", "example", "q", "a"])

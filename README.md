@@ -1,4 +1,4 @@
-> 入口は全体像→簡単操作→基礎6テーマ。詳しい28章・機種情報・応用・復習は `advanced.html`（詳細レイヤー）に保持しています。再設計（Issue #2、PR #4）は main へマージ・公開済みです。`node tests/journey-browser.cjs` で初心者導線と閲覧時のデータ保持を確認します。
+> 入口は全体像→おためし→基礎6テーマ→教科書19章→デモ→辞典→確認の1本道。19章・機種情報・復習は `advanced.html` に保持し、デザインと目次は入口と統一しています。旧SAO2編（第20〜28章）は `archive/sao2-textbook-chapters.js` に保管し、サイトからは切り離しました。再設計（Issue #2、PR #4）は main へマージ・公開済みです。`node tests/journey-browser.cjs` で初心者導線と閲覧時のデータ保持を確認します。
 
 # Slot Academy
 
@@ -19,7 +19,7 @@ npm run test:browser
 CHROMIUM_PATH=/usr/bin/chromium npm run test:browser
 ```
 
-`index.html` が現在の入口。①全体像 → ②おためしスロット → ③基礎教科書6単元（要約編）→ ④実機の打ち方 の順に進みます。詳しい内容は `advanced.html`（詳細レイヤー）にあり、28章（第1〜10章＝詳細編・応用9章・SAO2編9章）、詳細デモ、機種ライブラリー、辞典、28問の復習へ移動します。実戦ツールの分析は `app/analysis.html` です。印刷メニューはWeb教材全章を印刷/PDF保存するもので、未移管の原本PDFとは別です。
+`index.html` が現在の入口。①全体像 → ②おためしスロット → ③基礎教科書6単元 → ④教科書19章 → ⑤操作デモ → ⑥用語辞典 → ⑦理解度確認 の順に進みます。19章（基礎10章・応用9章）、詳細デモ、機種ライブラリー、19問の復習は `advanced.html` にあります。実戦ツールの分析は `app/analysis.html` です。印刷メニューはWeb教材全章を印刷/PDF保存するもので、未移管の原本PDFとは別です。
 
 ## 実装と教材の境界
 
